@@ -167,14 +167,20 @@ async function main() {
   // static assets, verbatim
   await copyDir(STATIC, DIST);
 
-  // the skill — the sibling repo is the source of truth
-  const sibling = path.resolve(ROOT, '..', 'olog', 'SKILL.md');
-  const local = path.join(SRC, 'SKILL.md');
-  const skill = existsSync(sibling) ? sibling : local;
-  if (existsSync(skill)) {
+  // the skill — the sibling repo is the source of truth.
+// Locally it sits next to this repo (../olog/SKILL.md); in the Pages workflow
+// the sibling is checked out inside the workspace (./olog/SKILL.md).
+  const candidates = [
+    path.resolve(ROOT, '..', 'olog', 'SKILL.md'),
+    path.join(ROOT, 'olog', 'SKILL.md'),
+    path.join(SRC, 'SKILL.md'),
+  ];
+  const skill = candidates.find((p) => existsSync(p));
+  if (skill) {
     await copyFile(skill, path.join(DIST, 'SKILL.md'));
+    console.log(`  SKILL.md ← ${path.relative(ROOT, skill)}`);
   } else {
-    console.warn('warn: no SKILL.md found (looked for ../olog/SKILL.md and src/SKILL.md) — /SKILL.md will be missing');
+    console.warn('warn: no SKILL.md found — /SKILL.md will be missing');
   }
 
   // CNAME — GitHub Pages needs it for a custom domain
