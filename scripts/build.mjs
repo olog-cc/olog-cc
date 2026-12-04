@@ -76,13 +76,14 @@ const NAV = {
   ],
 };
 
-/** file → { out, lang, title, desc, bodyClass } */
+/** file → { out, path, lang, title, desc, bodyClass }
+ *  `out` is where the file lands in dist/; `path` is its URL. */
 const PAGE_MAP = {
-  'index.html': { out: 'index.html', lang: 'en', title: 'olog — the log is the state machine', desc: 'Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.' },
-  'zh.html': { out: 'zh.html', lang: 'zh', title: 'olog —— 日志即状态机', desc: '为 AI 时代而生的本体化日志：每一行日志都是一个有类型的状态转移，日志因此可以重放成状态机，机器可判的异常就是排错输出。' },
-  'spec.html': { out: 'spec.html', lang: 'en', title: 'olog — spec', desc: 'The olog spec: the ontology format, the event format, replay semantics, the anomaly classes, and the consistency vector every implementation reproduces.', bodyClass: 'doc' },
-  'zh-spec.html': { out: 'zh/spec.html', lang: 'zh', title: 'olog —— 规范', desc: 'olog 规范：本体格式、事件格式、重放语义、异常分类，以及每个实现都必须复现的一致性向量。', bodyClass: 'doc' },
-  '404.html': { out: '404.html', lang: 'en', title: 'olog — not found', desc: '404.', bodyClass: 'doc' },
+  'index.html': { out: 'index.html', path: '/', lang: 'en', title: 'olog — the log is the state machine', desc: 'Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.' },
+  'zh.html': { out: 'zh.html', path: '/zh', lang: 'zh', title: 'olog —— 日志即状态机', desc: '为 AI 时代而生的本体化日志：每一行日志都是一个有类型的状态转移，日志因此可以重放成状态机，机器可判的异常就是排错输出。' },
+  'spec.html': { out: 'spec.html', path: '/spec', lang: 'en', title: 'olog — spec', desc: 'The olog spec: the ontology format, the event format, replay semantics, the anomaly classes, and the consistency vector every implementation reproduces.', bodyClass: 'doc' },
+  'zh-spec.html': { out: 'zh/spec.html', path: '/zh/spec', lang: 'zh', title: 'olog —— 规范', desc: 'olog 规范：本体格式、事件格式、重放语义、异常分类，以及每个实现都必须复现的一致性向量。', bodyClass: 'doc' },
+  '404.html': { out: '404.html', path: '/404.html', lang: 'en', title: 'olog — not found', desc: '404.', bodyClass: 'doc', noAlt: true },
 };
 
 /* ------------------------------------------------------------------ utils */
@@ -113,10 +114,12 @@ async function hashDir(hash, dir) {
   }
 }
 
-/** /spec ↔ /zh/spec — the same page in the other language. */
-function altPath(lang, out) {
-  if (lang === 'zh') return out.replace(/^\/zh/, '') || '/';
-  return out === '/' ? '/zh' : '/zh' + out;
+/** /spec ↔ /zh/spec — the same page in the other language.
+ *  Keyed on the *current* page's language: a zh path drops the /zh prefix,
+ *  an en path gains it. */
+function altPath(lang, p) {
+  if (lang === 'zh') return p.replace(/^\/zh/, '') || '/';
+  return p === '/' ? '/zh' : '/zh' + p;
 }
 
 /* ------------------------------------------------------------------ build */
@@ -132,7 +135,11 @@ async function main() {
     const body = await readFile(path.join(PAGES, file), 'utf8');
     const lang = LANGS[meta.lang];
     const other = LANGS[lang.other];
-    const canonical = ORIGIN + (meta.out === 'index.html' ? '/' : meta.out);
+    const canonical = ORIGIN + meta.path;
+    const altCanonical = meta.noAlt ? canonical : ORIGIN + altPath(meta.lang, meta.path);
+    const altLink = meta.noAlt
+      ? ''
+      : `<link rel="alternate" hreflang="${other.htmlLang}" href="${altCanonical}">`;
 
     const nav = NAV[meta.lang]
       .map((i) => `<a href="${i.href}">${esc(i.label)}</a>`)
@@ -146,7 +153,8 @@ async function main() {
       .replace(/\{\{htmlLang\}\}/g, lang.htmlLang)
       .replace(/\{\{altHtmlLang\}\}/g, other.htmlLang)
       .replace(/\{\{canonical\}\}/g, canonical)
-      .replace(/\{\{altCanonical\}\}/g, ORIGIN + altPath(lang.other, meta.out))
+      .replace(/\{\{altCanonical\}\}/g, altCanonical)
+      .replace(/\{\{altLink\}\}/g, altLink)
       .replace(/\{\{ogLocale\}\}/g, lang.ogLocale)
       .replace(/\{\{ogLocaleAlt\}\}/g, other.ogLocale)
       .replace(/\{\{origin\}\}/g, ORIGIN)
@@ -156,7 +164,7 @@ async function main() {
       .replace(/\{\{menuLabel\}\}/g, esc(lang.menuLabel))
       .replace(/\{\{themeLabel\}\}/g, esc(lang.themeLabel))
       .replace(/\{\{altLabel\}\}/g, esc(lang.altLabel))
-      .replace(/\{\{altPath\}\}/g, altPath(lang.other, meta.out))
+      .replace(/\{\{altPath\}\}/g, altPath(meta.lang, meta.path))
       .replace(/\{\{home\}\}/g, lang.other === 'zh' ? '/zh' : '/')
       .replace(/\{\{spec\}\}/g, lang.other === 'zh' ? '/zh/spec' : '/spec')
       .replace(/\{\{repo\}\}/g, REPO)
