@@ -1,25 +1,32 @@
 # olog.cc — the edge.
 #
-# The site itself is static and lives on GitHub Pages; this Worker sits in
-# front of it for the paths that want an edge answer, and serves the static
-# assets in local `wrangler dev`.
+# The site is static. It is built by GitHub Actions (which also checks out the
+# sibling `olog` repo for the SKILL.md) and published here as Workers static
+# assets, behind a Cloudflare custom domain.
 #
-#   /                → the static site (GitHub Pages in production)
-#   /SKILL.md        → the skill, served with text/markdown
-#   /llms.txt        → the agent entry point
+#   olog.cc         the site
+#   www.olog.cc     301 to the apex
+#   *.md            text/markdown, revalidated
+#
+# `run_worker_first = true` so the Worker code actually runs on every request —
+# otherwise Cloudflare serves matching assets directly and the www redirect
+# never happens. `not_found_handling = "404-page"` so unknown paths get the
+# site's own 404 page instead of a blank one.
 
 name = "olog-cc"
 main = "worker/index.ts"
 compatibility_date = "2026-12-04"
 
 routes = [
-  { pattern = "olog.cc", zone_name = "olog.cc" },
-  { pattern = "www.olog.cc/*", zone_name = "olog.cc" },
+  { pattern = "olog.cc", custom_domain = true },
+  { pattern = "www.olog.cc", custom_domain = true },
 ]
 
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
 
 [observability]
 enabled = true

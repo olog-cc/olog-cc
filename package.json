@@ -2,13 +2,14 @@
   "name": "olog-cc",
   "version": "0.1.0",
   "private": true,
-  "description": "olog.cc — the log is the state machine. A concept site and the front door to the olog skill and implementations.",
+  "description": "olog.cc \u2014 the log is the state machine. A concept site and the front door to the olog skill and implementations.",
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

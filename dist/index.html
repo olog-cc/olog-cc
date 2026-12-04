@@ -16,11 +16,19 @@
 <meta property="og:url" content="https://olog.cc/">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://olog.cc/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="olog.cc — the log is the state machine">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="olog — the log is the state machine">
 <meta name="twitter:description" content="Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.">
+<meta name="twitter:image" content="https://olog.cc/assets/og.png">
+<meta name="twitter:image:alt" content="olog.cc — the log is the state machine">
 <meta name="theme-color" content="#08090c">
-<link rel="icon" href="/favicon.svg?v=970e8f47" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=fbe45013" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=fbe45013" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fbe45013">
 <link rel="manifest" href="/manifest.webmanifest">
 <script type="application/ld+json">
 {
@@ -28,10 +36,34 @@
   "@type": "Organization",
   "@id": "https://olog.cc/#org",
   "name": "olog.cc",
-  "url": "https://olog.cc/"
+  "url": "https://olog.cc/",
+  "logo": "https://olog.cc/assets/logo.png",
+  "description": "Ontology-organized logging for the AI era."
 }
 </script>
-<link rel="stylesheet" href="/style.css?v=970e8f47">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "olog.cc",
+  "url": "https://olog.cc/",
+  "description": "Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine.",
+  "inLanguage": "en",
+  "publisher": { "@type": "Organization", "name": "olog.cc", "url": "https://olog.cc" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "olog",
+  "codeRepository": "https://github.com/olog-cc/olog",
+  "programmingLanguage": ["TypeScript", "Go", "Python", "Rust", "Java"],
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "description": "olog — the log is the state machine. Ontology-organized logging for the AI era."
+}
+</script>
+<link rel="stylesheet" href="/style.css?v=fbe45013">
 
 </head>
 <body class="">
@@ -257,6 +289,6 @@ const { states, anomalies } = log.replay();</code></pre>
   </div>
 </footer>
 
-<script src="/app.js?v=970e8f47" defer></script>
+<script src="/app.js?v=fbe45013" defer></script>
 </body>
 </html>

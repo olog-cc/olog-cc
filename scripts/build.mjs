@@ -96,12 +96,21 @@ async function buildId() {
   const hash = createHash('sha256');
   for (const dir of [STATIC, PAGES]) {
     if (!existsSync(dir)) continue;
-    for (const file of (await readdir(dir)).sort()) {
-      hash.update(file);
-      hash.update(await readFile(path.join(dir, file)));
-    }
+    await hashDir(hash, dir);
   }
   return hash.digest('hex').slice(0, 8);
+}
+
+/** Hash a directory tree, in a stable order. */
+async function hashDir(hash, dir) {
+  for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) =>
+    a.name < b.name ? -1 : 1,
+  )) {
+    const full = path.join(dir, entry.name);
+    hash.update(entry.name);
+    if (entry.isDirectory()) await hashDir(hash, full);
+    else hash.update(await readFile(full));
+  }
 }
 
 /** /spec ↔ /zh/spec — the same page in the other language. */
@@ -140,6 +149,7 @@ async function main() {
       .replace(/\{\{altCanonical\}\}/g, ORIGIN + altPath(lang.other, meta.out))
       .replace(/\{\{ogLocale\}\}/g, lang.ogLocale)
       .replace(/\{\{ogLocaleAlt\}\}/g, other.ogLocale)
+      .replace(/\{\{origin\}\}/g, ORIGIN)
       .replace(/\{\{extraHead\}\}/g, '')
       .replace(/\{\{bodyClass\}\}/g, meta.bodyClass || '')
       .replace(/\{\{skipText\}\}/g, esc(lang.skipText))
@@ -187,13 +197,27 @@ async function main() {
   await writeFile(path.join(DIST, 'CNAME'), 'olog.cc\n');
 
   // sitemap
+  const lastmod = new Date().toISOString().slice(0, 10);
   const urls = ['/', '/spec', '/zh', '/zh/spec'];
   await writeFile(
     path.join(DIST, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-      urls.map((u) => `  <url><loc>${ORIGIN}${u === '/' ? '/' : u}</loc></url>`).join('\n') +
+      urls
+        .map(
+          (u) =>
+            `  <url><loc>${ORIGIN}${u === '/' ? '/' : u}</loc><lastmod>${lastmod}</lastmod></url>`,
+        )
+        .join('\n') +
       `\n</urlset>\n`,
   );
+
+  // the IndexNow key has to be fetchable from the site's own root, at
+  // https://olog.cc/<key>.txt
+  const keyFile = path.join(ROOT, 'scripts', 'indexnow.key');
+  if (existsSync(keyFile)) {
+    const key = (await readFile(keyFile, 'utf8')).trim();
+    await writeFile(path.join(DIST, `${key}.txt`), key);
+  }
 
   console.log(`built → dist/  (${Object.keys(PAGE_MAP).length} pages, build ${id})`);
 }
