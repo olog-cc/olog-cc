@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>olog — spec</title>
+<meta name="description" content="The olog spec: the ontology format, the event format, replay semantics, the anomaly classes, and the consistency vector every implementation reproduces.">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://olog.ccspec.html">
+<link rel="alternate" hreflang="en" href="https://olog.ccspec.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://olog.ccspec.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="olog.cc">
+<meta property="og:title" content="olog — spec">
+<meta property="og:description" content="The olog spec: the ontology format, the event format, replay semantics, the anomaly classes, and the consistency vector every implementation reproduces.">
+<meta property="og:url" content="https://olog.ccspec.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="olog — spec">
+<meta name="twitter:description" content="The olog spec: the ontology format, the event format, replay semantics, the anomaly classes, and the consistency vector every implementation reproduces.">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="/favicon.svg?v=970e8f47" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://olog.cc/#org",
+  "name": "olog.cc",
+  "url": "https://olog.cc/"
+}
+</script>
+<link rel="stylesheet" href="/style.css?v=970e8f47">
+
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/zh">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 5.5 27 11v10L16 26.5 5 21V11Z"/>
+        <path d="M11 15.5 14.2 19l6.8-7.4"/>
+      </svg>
+      <span class="brand-text">olog<span class="brand-tld">.cc</span></span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu" title="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    </button>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="/">Concept</a>
+        <a href="/spec">Spec</a>
+        <a href="/SKILL.md">Skill</a>
+    </nav>
+
+    <div class="head-tools">
+      <a class="lang-switch" href="spec.html" hreflang="zh-Hans" aria-label="中文">中文</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour scheme" title="Toggle colour scheme">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6-1.6"/></svg>
+      </button>
+      <a class="gh-link" href="https://github.com/olog-cc/olog" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 1 0 2-.27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="doc-head">
+  <div class="wrap">
+    <p class="eyebrow">olog</p>
+    <h1>Spec</h1>
+    <p class="lede">
+      The normative contract. Every implementation — TypeScript, Go, Python, Rust,
+      Java — reproduces it exactly, and the same
+      <a href="#vector">consistency vector</a> proves it.
+    </p>
+    <p class="cta">
+      <a class="btn" href="/SKILL.md">SKILL.md</a>
+      <a class="btn ghost" href="https://github.com/olog-cc/olog">GitHub</a>
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="ontology">1 · The ontology</h2>
+    <p>
+      A flat TSV file. One directive per line, tab-separated. Blank lines and
+      <code>#</code> comments are ignored.
+    </p>
+<pre class="code"><code>type	Request
+enum	Request	state	queued,running,completed,failed
+trans	Request	queued	running
+trans	Request	running	completed
+trans	Request	running	failed</code></pre>
+    <table class="grid">
+      <thead><tr><th>Directive</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>type &lt;T&gt;</code></td><td>Declare a type. <strong>A type is one concept</strong> — if <code>Service</code> could mean a module <em>or</em> a process, split it.</td></tr>
+        <tr><td><code>enum &lt;T&gt; state &lt;a,b,c&gt;</code></td><td>The state vocabulary for type <code>T</code>. Omit ⇒ <code>T</code> has no state machine and its <code>op</code> is free-form.</td></tr>
+        <tr><td><code>trans &lt;T&gt; &lt;from&gt; &lt;to&gt;</code></td><td>A legal transition. <code>from</code> may be <code>*</code> for "any state".</td></tr>
+        <tr><td><code>req &lt;T&gt; &lt;prop&gt;</code></td><td>The entity of type <code>T</code> must carry this property. Checked on the entity's <strong>merged</strong> props after the fold — an early event may omit it if a later one supplies it.</td></tr>
+        <tr><td><code>forbid &lt;T&gt; &lt;prop&gt;</code></td><td>This property must not appear on <strong>any</strong> event of type <code>T</code>.</td></tr>
+        <tr><td><code>enum &lt;T&gt; &lt;prop&gt; &lt;a,b,c&gt;</code></td><td>Allowed values for a property, checked whenever it appears on an event.</td></tr>
+        <tr><td><code>rel &lt;name&gt;</code></td><td>Declare a relation.</td></tr>
+        <tr><td><code>rfrom &lt;name&gt; &lt;T&gt;</code></td><td>The subject type allowed on this relation.</td></tr>
+        <tr><td><code>rto &lt;name&gt; &lt;T&gt;</code></td><td>The object type allowed on this relation.</td></tr>
+      </tbody>
+    </table>
+    <p class="beat">
+      An entity's state is the <code>op</code> of its latest event.
+      <code>trans</code> therefore reads as "from state X, <code>op = Y</code> is
+      legal". The <code>req</code> / <code>forbid</code> / <code>enum</code>
+      vocabulary is inherited from x-cmd's <code>ondb</code> module — same names,
+      same meaning.
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="event">2 · The event</h2>
+    <p>One JSON object per line. <strong>JSONL</strong> — the only output format that exists.</p>
+<pre class="code"><code>{"seq":3,"ts":1764000000123,"run":"run-1","type":"Request","id":"req-7",
+ "op":"running","props":{"method":"GET","path":"/api/x"},
+ "links":{"caused_by":["job-2"]}}</code></pre>
+    <table class="grid">
+      <thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>seq</code></td><td>yes</td><td>Monotonic within the log file. <strong>This is the replay order.</strong></td></tr>
+        <tr><td><code>ts</code></td><td>yes</td><td>Epoch milliseconds.</td></tr>
+        <tr><td><code>run</code></td><td>yes</td><td>The replay unit — one request, one build, one session.</td></tr>
+        <tr><td><code>type</code></td><td>yes</td><td>A type declared in the ontology.</td></tr>
+        <tr><td><code>id</code></td><td>yes</td><td>Entity id. Unique within <code>type</code>.</td></tr>
+        <tr><td><code>op</code></td><td>yes</td><td>The transition. The entity's new state is <code>op</code>.</td></tr>
+        <tr><td><code>props</code></td><td>no</td><td>Properties. Merged into the entity on replay.</td></tr>
+        <tr><td><code>links</code></td><td>no</td><td>Outgoing edges: <code>{"&lt;rel&gt;": ["&lt;id&gt;", ...]}</code>. The emitting entity is the subject.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Fields olog deliberately does not have</h3>
+    <table class="grid">
+      <thead><tr><th>Absent</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><code>level</code></td><td>A filter knob for human eyes. If severity matters, make it a property: <code>req Request severity</code> + <code>enum Request severity info,warn,error</code>.</td></tr>
+        <tr><td><code>logger</code></td><td>A hierarchical name is a naming convention, not an ontology. The <code>type</code> is the grouping.</td></tr>
+        <tr><td><code>mdc</code> / <code>ndc</code></td><td>Implicit context has no readable scope. Put it in <code>props</code> or <code>links</code>.</td></tr>
+        <tr><td><code>thread</code></td><td>An implementation detail of the host language.</td></tr>
+        <tr><td><code>msg</code></td><td>Prose cannot be checked. Put facts in <code>props</code>; let the agent write the sentence.</td></tr>
+        <tr><td><code>exception</code> / <code>stack</code></td><td>A blob of text that no replay can reason about. Use <code>props.reason</code> and <code>props.cause</code>.</td></tr>
+      </tbody>
+    </table>
+    <p class="beat">
+      <strong><code>props</code> never participates in replay decisions</strong>
+      except for the property rules (<code>req</code> / <code>forbid</code> /
+      <code>enum</code>). Replay reads <code>type</code>, <code>id</code>,
+      <code>op</code>, <code>links</code>.
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="actions">3 · The five actions</h2>
+    <p>Identical semantics in every language.</p>
+    <table class="grid">
+      <thead><tr><th>Action</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>emit(type, id, op, props?, links?)</code></td><td>Append one event.</td></tr>
+        <tr><td><code>link(from, rel, to)</code></td><td>Append one event carrying only a link.</td></tr>
+        <tr><td><code>replay()</code></td><td>Fold the log into states + anomalies + timeline.</td></tr>
+        <tr><td><code>validate()</code></td><td>Check the ontology itself is coherent.</td></tr>
+        <tr><td><code>open(dir)</code></td><td>Open a log directory (ontology + JSONL).</td></tr>
+      </tbody>
+    </table>
+    <p>The directory is:</p>
+<pre class="code"><code>&lt;dir&gt;/
+├── ontology.tsv        the ontology
+└── olog.log.jsonl      the events — JSONL, one per line, append-only</code></pre>
+<pre class="code"><code>import { olog } from "olog";
+
+const log = olog.open("./olog");
+log.emit("Request", "req-7", "running", { method: "GET", path: "/api/x" });
+log.link("req-7", "caused_by", "job-2");
+
+const { states, anomalies } = log.replay();
+// states.Request["req-7"] === { state: "running", props: { method: "GET", path: "/api/x" } }</code></pre>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="replay">4 · Replay semantics</h2>
+    <p>Replay folds the events in <code>seq</code> order:</p>
+<pre class="code"><code>state[(type, id)] = { state: &lt;last op&gt;, props: { ...merged... } }</code></pre>
+    <p>
+      <strong>The fold never skips.</strong> Every event is applied — its
+      <code>op</code> becomes the entity's state, its <code>props</code> are merged
+      in. Anomalies are <em>reports</em>, not rejections: a log that breaks the
+      contract is still a log worth folding.
+    </p>
+    <p>At each step the replay checks five things. A failure is an <strong>anomaly</strong>.</p>
+    <table class="grid">
+      <thead><tr><th>Anomaly</th><th>Condition</th><th>Usual cause</th></tr></thead>
+      <tbody>
+        <tr><td><code>illegal_transition</code></td><td>The entity's current state has no <code>trans</code> to this <code>op</code>.</td><td>A skipped state, concurrent writers, or a wrong ontology.</td></tr>
+        <tr><td><code>unknown_entity</code></td><td>The entity appears for the first time with an <code>op</code> that is not an initial state.</td><td>A missing event, or the entity was deleted.</td></tr>
+        <tr><td><code>dangling_link</code></td><td>A <code>links</code> target names an entity that does not exist <strong>at that point in the log</strong>.</td><td>Events were written in the wrong order.</td></tr>
+        <tr><td><code>invalid_prop</code></td><td>A forbidden property is present, an enum value is not allowed, the event's <code>type</code> is not declared, or an entity ends the fold missing a required property.</td><td>The event does not match the ontology.</td></tr>
+        <tr><td><code>bad_relation</code></td><td>The relation is not declared, or the subject/target type is not allowed by <code>rfrom</code> / <code>rto</code>.</td><td>The link does not fit the ontology.</td></tr>
+      </tbody>
+    </table>
+    <h3>Initial states</h3>
+    <p>
+      Initial states are <strong>derived, not declared</strong>: for type <code>T</code>,
+      the states that appear as <code>from</code> in some <code>trans</code> but never
+      as <code>to</code>. <code>Request</code> above has <code>queued</code> as its
+      only initial state. A <code>trans</code> with <code>from</code> = <code>*</code>
+      matches any current state. A type with no <code>enum … state</code> has no
+      state machine: its <code>op</code> is free-form.
+    </p>
+    <h3>Self-transitions</h3>
+    <p>
+      A transition whose <code>op</code> equals the entity's <strong>current</strong>
+      state is always legal. It records facts or links without moving the entity
+      — that is how <code>link()</code> works, and it means re-emitting the same
+      state is never an error.
+    </p>
+    <h3>Link resolution</h3>
+    <p>
+      For <code>links[rel] = [id, …]</code>, the subject is the emitting entity
+      <code>(type, id)</code>. If <code>rel</code> declares exactly one
+      <code>rto</code> type <code>T</code>, the target is <code>(T, id)</code>;
+      otherwise it is whichever entity carries that <code>id</code>, in any type.
+      If no such entity exists <em>yet</em>, the link is
+      <code>dangling_link</code> — the cause was supposed to be logged first.
+    </p>
+    <h3>Ordering</h3>
+    <p>
+      The anomaly list is sorted by <code>seq</code>, ascending, and stable within
+      a <code>seq</code>. Within one event the order is
+      <code>invalid_prop</code> (event level), <code>bad_relation</code>,
+      <code>unknown_entity</code> / <code>illegal_transition</code>,
+      <code>dangling_link</code>. An entity that ends the fold missing a required
+      property is an <code>invalid_prop</code> attributed to that entity's
+      <strong>last</strong> event's <code>seq</code>.
+    </p>
+    <p class="beat">
+      Replay is <strong>deterministic</strong>: the same log plus the same ontology
+      always yields the same states and the same anomalies. Nothing about the
+      current time, the host, or the log file's mtime may enter the result.
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="vector">5 · The consistency vector</h2>
+    <p>
+      Every implementation ships the same vector and must produce byte-identical
+      results. It is the executable form of this spec.
+    </p>
+    <h3>Ontology</h3>
+<pre class="code"><code>type	Request
+enum	Request	state	queued,running,completed,failed
+trans	Request	queued	running
+trans	Request	running	completed
+trans	Request	running	failed
+
+type	Job
+req	Job	cmd
+enum	Job	state	queued,running,done,failed
+trans	Job	queued	running
+trans	Job	running	done
+trans	Job	running	failed
+
+rel	caused_by
+rfrom	caused_by	Request
+rto	caused_by	Job</code></pre>
+    <h3>Log</h3>
+<pre class="code"><code>{"seq":0,"ts":1000,"run":"r1","type":"Job","id":"j1","op":"queued","props":{"cmd":"build"},"links":{}}
+{"seq":1,"ts":1001,"run":"r1","type":"Request","id":"q1","op":"queued","props":{"method":"GET"},"links":{}}
+{"seq":2,"ts":1002,"run":"r1","type":"Request","id":"q1","op":"running","props":{},"links":{"caused_by":["j1"]}}
+{"seq":3,"ts":1003,"run":"r1","type":"Job","id":"j1","op":"running","props":{}}
+{"seq":4,"ts":1004,"run":"r1","type":"Job","id":"j1","op":"failed","props":{"reason":"timeout"},"links":{}}
+{"seq":5,"ts":1005,"run":"r1","type":"Request","id":"q1","op":"failed","props":{"reason":"upstream"},"links":{"caused_by":["j1"]}}
+{"seq":6,"ts":1006,"run":"r1","type":"Request","id":"q2","op":"running","props":{}}
+{"seq":7,"ts":1007,"run":"r1","type":"Request","id":"q2","op":"completed","props":{"code":200},"links":{"caused_by":["j-404"]}}</code></pre>
+    <h3>Expected replay</h3>
+<pre class="code"><code>states:
+  Job      j1  { state: "failed",    props: { cmd: "build", reason: "timeout" } }
+  Request  q1  { state: "failed",    props: { method: "GET", reason: "upstream" } }
+  Request  q2  { state: "completed", props: { code: 200 } }
+
+anomalies (sorted by seq; rel/target are "" when they do not apply):
+  { "seq": 6, "kind": "unknown_entity", "type": "Request", "id": "q2", "op": "running", "rel": "", "target": "" }
+  { "seq": 7, "kind": "dangling_link",  "type": "Request", "id": "q2", "op": "completed", "rel": "caused_by", "target": "j-404" }</code></pre>
+    <p class="beat">
+      Note that <code>q2</code> still ends up in <code>completed</code>: the
+      <code>unknown_entity</code> at seq 6 is a <strong>report</strong>, not a
+      rejection — the fold continues and the state is applied.
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="rules">6 · Rules for agents</h2>
+    <ol class="rules">
+      <li><strong>Never invent a level.</strong> Severity is a property of a type, declared in the ontology. <code>level=error</code> in a log line is a bug.</li>
+      <li><strong>Never write prose into <code>op</code>.</strong> <code>op</code> is a state name from the ontology. <code>op: "failed to fetch user"</code> is a bug; <code>op: "fetch_failed"</code> + <code>props.reason</code> is correct.</li>
+      <li><strong>Facts go in <code>props</code>, relationships go in <code>links</code>.</strong> If two entities are related, that is a link, not a string in a property.</li>
+      <li><strong>Do not log secrets.</strong> There is no redaction layer, because redaction rewrites history. Redact before you emit.</li>
+      <li><strong>Do not change the ontology to silence an anomaly.</strong> An illegal transition is a finding.</li>
+      <li><strong>Do not reformat the log.</strong> JSONL only. One event per line.</li>
+      <li><strong>Read anomalies first.</strong> Start from <code>anomalies</code>, then walk the timeline backwards from the failing entity.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-tag">The log is the state machine.</p>
+      </div>
+      <div class="foot-links">
+        <div>
+          <p class="foot-h">Read</p>
+          <a href="/zh">Concept</a>
+          <a href="/zh/spec">Spec</a>
+          <a href="/SKILL.md">SKILL.md</a>
+        </div>
+        <div>
+          <p class="foot-h">Build</p>
+          <a href="https://github.com/olog-cc/olog" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/ts" target="_blank" rel="noopener">TypeScript</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/go" target="_blank" rel="noopener">Go</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/python" target="_blank" rel="noopener">Python</a>
+        </div>
+        <div>
+          <p class="foot-h">More</p>
+          <a href="https://github.com/olog-cc/olog/tree/main/rust" target="_blank" rel="noopener">Rust</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/java" target="_blank" rel="noopener">Java</a>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </div>
+    <p class="foot-legal">2026 olog.cc · Apache-2.0</p>
+  </div>
+</footer>
+
+<script src="/app.js?v=970e8f47" defer></script>
+</body>
+</html>

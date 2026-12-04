@@ -1,0 +1,209 @@
+/**
+ * Build olog.cc: src/layout.html + src/pages/*.html + public/ → dist/
+ *
+ *   src/layout.html          the shell every page is wrapped in
+ *   src/pages/*.html         page bodies, with {{slot}} placeholders
+ *   public/                  static assets, copied verbatim
+ *
+ * The SKILL.md published at /SKILL.md is the one from the sibling `olog` repo —
+ * the skill is the source of truth, the site only serves it. When the sibling
+ * checkout is not around (a plain `npm run build` here), the copy in
+ * src/SKILL.md is used instead.
+ */
+
+import { readFile, writeFile, mkdir, rm, readdir, copyFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = path.join(ROOT, 'src');
+const PAGES = path.join(SRC, 'pages');
+const STATIC = path.join(ROOT, 'public');
+const DIST = path.join(ROOT, 'dist');
+
+const ORIGIN = 'https://olog.cc';
+const REPO = 'https://github.com/olog-cc/olog';
+const YEAR = new Date().getFullYear();
+
+/** The pages, and the strings the layout needs per language. */
+const LANGS = {
+  en: {
+    label: 'English',
+    other: 'zh',
+    htmlLang: 'en',
+    ogLocale: 'en_US',
+    tagline: 'The log is the state machine.',
+    readLabel: 'Read',
+    buildLabel: 'Build',
+    moreLabel: 'More',
+    homeLabel: 'Concept',
+    specLabel: 'Spec',
+    skipText: 'Skip to content',
+    menuLabel: 'Menu',
+    themeLabel: 'Toggle colour scheme',
+    altLabel: '中文',
+  },
+  zh: {
+    label: '中文',
+    other: 'en',
+    htmlLang: 'zh-Hans',
+    ogLocale: 'zh_CN',
+    tagline: '日志即状态机。',
+    readLabel: '读',
+    buildLabel: '动手',
+    moreLabel: '更多',
+    homeLabel: '理念',
+    specLabel: '规范',
+    skipText: '跳到正文',
+    menuLabel: '菜单',
+    themeLabel: '切换配色',
+    altLabel: 'English',
+  },
+};
+
+const NAV = {
+  en: [
+    { href: '/', label: 'Concept' },
+    { href: '/spec', label: 'Spec' },
+    { href: '/SKILL.md', label: 'Skill' },
+  ],
+  zh: [
+    { href: '/zh', label: '理念' },
+    { href: '/zh/spec', label: '规范' },
+    { href: '/SKILL.md', label: 'Skill' },
+  ],
+};
+
+/** file → { out, lang, title, desc, bodyClass } */
+const PAGE_MAP = {
+  'index.html': { out: 'index.html', lang: 'en', title: 'olog — the log is the state machine', desc: 'Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.' },
+  'zh.html': { out: 'zh.html', lang: 'zh', title: 'olog —— 日志即状态机', desc: '为 AI 时代而生的本体化日志：每一行日志都是一个有类型的状态转移，日志因此可以重放成状态机，机器可判的异常就是排错输出。' },
+  'spec.html': { out: 'spec.html', lang: 'en', title: 'olog — spec', desc: 'The olog spec: the ontology format, the event format, replay semantics, the anomaly classes, and the consistency vector every implementation reproduces.', bodyClass: 'doc' },
+  'zh-spec.html': { out: 'zh/spec.html', lang: 'zh', title: 'olog —— 规范', desc: 'olog 规范：本体格式、事件格式、重放语义、异常分类，以及每个实现都必须复现的一致性向量。', bodyClass: 'doc' },
+  '404.html': { out: '404.html', lang: 'en', title: 'olog — not found', desc: '404.', bodyClass: 'doc' },
+};
+
+/* ------------------------------------------------------------------ utils */
+
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** A short id for the current assets — appended to asset URLs so a deploy
+ *  invalidates the browser cache instead of serving last week's CSS. */
+async function buildId() {
+  const hash = createHash('sha256');
+  for (const dir of [STATIC, PAGES]) {
+    if (!existsSync(dir)) continue;
+    for (const file of (await readdir(dir)).sort()) {
+      hash.update(file);
+      hash.update(await readFile(path.join(dir, file)));
+    }
+  }
+  return hash.digest('hex').slice(0, 8);
+}
+
+/** /spec ↔ /zh/spec — the same page in the other language. */
+function altPath(lang, out) {
+  if (lang === 'zh') return out.replace(/^\/zh/, '') || '/';
+  return out === '/' ? '/zh' : '/zh' + out;
+}
+
+/* ------------------------------------------------------------------ build */
+
+async function main() {
+  await rm(DIST, { recursive: true, force: true });
+  await mkdir(DIST, { recursive: true });
+
+  const layout = await readFile(path.join(SRC, 'layout.html'), 'utf8');
+  const id = await buildId();
+
+  for (const [file, meta] of Object.entries(PAGE_MAP)) {
+    const body = await readFile(path.join(PAGES, file), 'utf8');
+    const lang = LANGS[meta.lang];
+    const other = LANGS[lang.other];
+    const canonical = ORIGIN + (meta.out === 'index.html' ? '/' : meta.out);
+
+    const nav = NAV[meta.lang]
+      .map((i) => `<a href="${i.href}">${esc(i.label)}</a>`)
+      .join('\n        ');
+
+    const html = layout
+      .replace(/\{\{content\}\}/g, body)
+      .replace(/\{\{nav\}\}/g, nav)
+      .replace(/\{\{title\}\}/g, esc(meta.title))
+      .replace(/\{\{desc\}\}/g, esc(meta.desc))
+      .replace(/\{\{htmlLang\}\}/g, lang.htmlLang)
+      .replace(/\{\{altHtmlLang\}\}/g, other.htmlLang)
+      .replace(/\{\{canonical\}\}/g, canonical)
+      .replace(/\{\{altCanonical\}\}/g, ORIGIN + altPath(lang.other, meta.out))
+      .replace(/\{\{ogLocale\}\}/g, lang.ogLocale)
+      .replace(/\{\{ogLocaleAlt\}\}/g, other.ogLocale)
+      .replace(/\{\{extraHead\}\}/g, '')
+      .replace(/\{\{bodyClass\}\}/g, meta.bodyClass || '')
+      .replace(/\{\{skipText\}\}/g, esc(lang.skipText))
+      .replace(/\{\{menuLabel\}\}/g, esc(lang.menuLabel))
+      .replace(/\{\{themeLabel\}\}/g, esc(lang.themeLabel))
+      .replace(/\{\{altLabel\}\}/g, esc(lang.altLabel))
+      .replace(/\{\{altPath\}\}/g, altPath(lang.other, meta.out))
+      .replace(/\{\{home\}\}/g, lang.other === 'zh' ? '/zh' : '/')
+      .replace(/\{\{spec\}\}/g, lang.other === 'zh' ? '/zh/spec' : '/spec')
+      .replace(/\{\{repo\}\}/g, REPO)
+      .replace(/\{\{tagline\}\}/g, esc(lang.tagline))
+      .replace(/\{\{readLabel\}\}/g, esc(lang.readLabel))
+      .replace(/\{\{buildLabel\}\}/g, esc(lang.buildLabel))
+      .replace(/\{\{moreLabel\}\}/g, esc(lang.moreLabel))
+      .replace(/\{\{homeLabel\}\}/g, esc(lang.homeLabel))
+      .replace(/\{\{specLabel\}\}/g, esc(lang.specLabel))
+      .replace(/\{\{year\}\}/g, String(YEAR))
+      .replace(/\{\{buildId\}\}/g, id);
+
+    const out = path.join(DIST, meta.out);
+    await mkdir(path.dirname(out), { recursive: true });
+    await writeFile(out, html);
+  }
+
+  // static assets, verbatim
+  await copyDir(STATIC, DIST);
+
+  // the skill — the sibling repo is the source of truth
+  const sibling = path.resolve(ROOT, '..', 'olog', 'SKILL.md');
+  const local = path.join(SRC, 'SKILL.md');
+  const skill = existsSync(sibling) ? sibling : local;
+  if (existsSync(skill)) {
+    await copyFile(skill, path.join(DIST, 'SKILL.md'));
+  } else {
+    console.warn('warn: no SKILL.md found (looked for ../olog/SKILL.md and src/SKILL.md) — /SKILL.md will be missing');
+  }
+
+  // CNAME — GitHub Pages needs it for a custom domain
+  await writeFile(path.join(DIST, 'CNAME'), 'olog.cc\n');
+
+  // sitemap
+  const urls = ['/', '/spec', '/zh', '/zh/spec'];
+  await writeFile(
+    path.join(DIST, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      urls.map((u) => `  <url><loc>${ORIGIN}${u === '/' ? '/' : u}</loc></url>`).join('\n') +
+      `\n</urlset>\n`,
+  );
+
+  console.log(`built → dist/  (${Object.keys(PAGE_MAP).length} pages, build ${id})`);
+}
+
+async function copyDir(from, to) {
+  if (!existsSync(from)) return;
+  await mkdir(to, { recursive: true });
+  for (const entry of await readdir(from, { withFileTypes: true })) {
+    const src = path.join(from, entry.name);
+    const dst = path.join(to, entry.name);
+    if (entry.isDirectory()) await copyDir(src, dst);
+    else await copyFile(src, dst);
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

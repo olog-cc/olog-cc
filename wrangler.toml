@@ -1,0 +1,25 @@
+# olog.cc — the edge.
+#
+# The site itself is static and lives on GitHub Pages; this Worker sits in
+# front of it for the paths that want an edge answer, and serves the static
+# assets in local `wrangler dev`.
+#
+#   /                → the static site (GitHub Pages in production)
+#   /SKILL.md        → the skill, served with text/markdown
+#   /llms.txt        → the agent entry point
+
+name = "olog-cc"
+main = "worker/index.ts"
+compatibility_date = "2026-12-04"
+
+routes = [
+  { pattern = "olog.cc", zone_name = "olog.cc" },
+  { pattern = "www.olog.cc/*", zone_name = "olog.cc" },
+]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+
+[observability]
+enabled = true

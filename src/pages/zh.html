@@ -1,0 +1,146 @@
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">olog</p>
+    <h1>日志<em>即</em>状态机。</h1>
+    <p class="lede">
+      为 AI 时代而生的本体化日志。每一行日志都是一个实体的一次
+      <strong>有类型的状态转移</strong> —— 于是日志可以重放成状态机，
+      而代码违反约定的地方，直接变成排错的输出。
+    </p>
+    <p class="cta">
+      <a class="btn" href="/SKILL.md">读 SKILL</a>
+      <a class="btn ghost" href="/zh/spec">规范</a>
+      <a class="btn ghost" href="https://github.com/olog-cc/olog">GitHub</a>
+    </p>
+    <p class="hero-note">
+      实现：
+      <a href="https://github.com/olog-cc/ts">TypeScript</a> ·
+      <a href="https://github.com/olog-cc/go">Go</a> ·
+      <a href="https://github.com/olog-cc/python">Python</a> ·
+      <a href="https://github.com/olog-cc/rust">Rust</a> ·
+      <a href="https://github.com/olog-cc/java">Java</a>
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>日志是给人眼睛长的</h2>
+    <p>
+      几乎所有日志体系都长在同一个前提上：<strong>有人在终端前读它</strong>。
+      printf 模板、MDC、<code>com.foo.Bar</code> 这样的层级名、appender 与 layout、
+      level 枚举、异步队列、脱敏框架、几百行 XML 配置 —— 全是为了这件事。
+    </p>
+    <p>
+      agent 一点好处没拿到，代价全占了：它得解析模板才知道参数落在哪；
+      它读不出 MDC 的生效范围；它不知道盘上那份是 XML 还是 JSON；
+      它拿到一个 <em>level</em> —— 那是给人眼睛的旋钮，不是关于系统的事实；
+      它拿到一坨堆栈文本，replay 一个字也判断不了。
+    </p>
+    <p class="beat">
+      而人排错时真正在做的那件事 —— <strong>把日志折叠回状态</strong> ——
+      从来没能自动化，<strong>因为日志把状态扔了</strong>。
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>把状态留住</h2>
+    <p>
+      每一行都写清楚：哪个实体、从哪儿、动到哪儿。而哪些是合法的，由本体说了算。
+    </p>
+
+<div class="split">
+<pre class="code"><code>{"seq":3,"ts":1764000000123,"run":"run-1",
+ "type":"Request","id":"req-7","op":"running",
+ "props":{"method":"GET","path":"/api/x"},
+ "links":{"caused_by":["job-2"]}}</code></pre>
+<pre class="code"><code>type	Request
+enum	Request	state	queued,running,completed,failed
+trans	Request	queued	running
+trans	Request	running	completed
+trans	Request	running	failed</code></pre>
+</div>
+
+    <p class="beat">
+      一行 JSON，一个事件；一行一条指令，一个本体。没有别的东西要学。
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>重放就是折叠</h2>
+    <p>
+      按顺序折叠事件，状态机就回来了。而且这次折叠<em>可以大声失败</em> ——
+      而那些失败，就是答案。
+    </p>
+    <table class="grid">
+      <thead><tr><th>异常</th><th>意味着什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>illegal_transition</code></td><td>代码把实体挪到了本体不允许的地方。</td></tr>
+        <tr><td><code>unknown_entity</code></td><td>实体凭空出现，从没被创建过。</td></tr>
+        <tr><td><code>dangling_link</code></td><td>引用了一个不存在的实体。</td></tr>
+        <tr><td><code>invalid_prop</code></td><td>事件和本体规定的形状对不上。</td></tr>
+      </tbody>
+    </table>
+    <p class="beat">
+      这份异常清单 <strong>就是</strong> 排错输出 —— 不是一坨要眯眼看的堆栈，
+      而是一串「违反了哪条约定」，还带着触发它的 <code>seq</code>。
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>五个动作</h2>
+<pre class="code"><code>from olog import olog
+
+log = olog.open("./olog")
+
+log.emit("Request", "req-7", "queued", {"method": "GET", "path": "/api/x"})
+log.emit("Request", "req-7", "running")
+log.emit("Request", "req-7", "completed", {"code": 200})
+
+states, anomalies = log.replay()</code></pre>
+    <p class="beat">
+      没有 logger 对象，没有 level，没有 formatter，没有全局状态。
+      五个动作：<code>emit</code>、<code>link</code>、<code>replay</code>、
+      <code>validate</code>、<code>open</code>。
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>砍掉了什么，为什么</h2>
+    <table class="grid">
+      <thead><tr><th>砍掉</th><th>因为</th></tr></thead>
+      <tbody>
+        <tr><td><code>level</code></td><td>给人眼睛的过滤旋钮。要紧不要紧是<em>类型</em>的属性 —— 在本体里声明。</td></tr>
+        <tr><td>logger 层级</td><td>那是命名约定，不是本体。分组由 <code>type</code> 负责。</td></tr>
+        <tr><td>MDC / thread-local</td><td>隐式作用域读不出来。放进 <code>props</code> 或 <code>links</code>。</td></tr>
+        <tr><td>printf 模板</td><td>agent 得解析它。<code>props</code> 本来就是结构化的。</td></tr>
+        <tr><td>appender / layout / encoder</td><td>只有一种形状：JSONL。</td></tr>
+        <tr><td>异步队列 / ring buffer</td><td>落盘顺序一乱，事件顺序就乱，replay 变成虚构。</td></tr>
+        <tr><td>脱敏层</td><td>脱敏改写历史；重放被改写过的历史就是撒谎。要脱敏就在 emit 之前。</td></tr>
+        <tr><td>采样</td><td>被采掉的那段是个洞，replay 会报出并不存在的异常。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band alt cta-band">
+  <div class="wrap">
+    <h2>就一条</h2>
+    <p class="big">
+      一行日志说的是一个状态，不是一句话。
+      说不出实体动到了哪个状态，就说明你还没搞清自己在记什么。
+    </p>
+    <p class="cta">
+      <a class="btn" href="/SKILL.md">读 SKILL</a>
+      <a class="btn ghost" href="/zh/spec">规范</a>
+    </p>
+  </div>
+</section>

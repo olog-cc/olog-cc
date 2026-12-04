@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>olog — the log is the state machine</title>
+<meta name="description" content="Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://olog.cc/">
+<link rel="alternate" hreflang="en" href="https://olog.cc/">
+<link rel="alternate" hreflang="zh-Hans" href="https://olog.ccindex.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="olog.cc">
+<meta property="og:title" content="olog — the log is the state machine">
+<meta property="og:description" content="Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.">
+<meta property="og:url" content="https://olog.cc/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="olog — the log is the state machine">
+<meta name="twitter:description" content="Ontology-organized logging for the AI era. Every log line is a typed state transition, so the log replays into a state machine and machine-checkable anomalies become the debugging output.">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="/favicon.svg?v=970e8f47" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://olog.cc/#org",
+  "name": "olog.cc",
+  "url": "https://olog.cc/"
+}
+</script>
+<link rel="stylesheet" href="/style.css?v=970e8f47">
+
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/zh">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 5.5 27 11v10L16 26.5 5 21V11Z"/>
+        <path d="M11 15.5 14.2 19l6.8-7.4"/>
+      </svg>
+      <span class="brand-text">olog<span class="brand-tld">.cc</span></span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu" title="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    </button>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="/">Concept</a>
+        <a href="/spec">Spec</a>
+        <a href="/SKILL.md">Skill</a>
+    </nav>
+
+    <div class="head-tools">
+      <a class="lang-switch" href="index.html" hreflang="zh-Hans" aria-label="中文">中文</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle colour scheme" title="Toggle colour scheme">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6-1.6"/></svg>
+      </button>
+      <a class="gh-link" href="https://github.com/olog-cc/olog" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 1 0 2-.27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">olog</p>
+    <h1>The log <em>is</em> the state machine.</h1>
+    <p class="lede">
+      Ontology-organized logging for the AI era. Every log line is one
+      <strong>typed state transition</strong> of one entity — so the log replays
+      into a state machine, and the places where the code broke its own contract
+      become the debugging output.
+    </p>
+    <p class="cta">
+      <a class="btn" href="/SKILL.md">Read the skill</a>
+      <a class="btn ghost" href="/spec">The spec</a>
+      <a class="btn ghost" href="https://github.com/olog-cc/olog">GitHub</a>
+    </p>
+    <p class="hero-note">
+      Implementations: <a href="https://github.com/olog-cc/ts">TypeScript</a> ·
+      <a href="https://github.com/olog-cc/go">Go</a> ·
+      <a href="https://github.com/olog-cc/python">Python</a> ·
+      <a href="https://github.com/olog-cc/rust">Rust</a> ·
+      <a href="https://github.com/olog-cc/java">Java</a>
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Logging was built for eyes</h2>
+    <p>
+      Almost every logging system grew up around a human reading a terminal:
+      printf templates, MDC, <code>com.foo.Bar</code> logger names, appenders and
+      layouts, level enums, async queues, redaction layers, hundreds of lines of
+      XML configuration.
+    </p>
+    <p>
+      An agent gets none of the value and all of the cost. It must parse a
+      template to learn which argument landed where. It cannot tell what scope an
+      MDC entry was in. It cannot tell whether the file on disk is XML or JSON.
+      It gets a <em>level</em> — a human filter knob, not a fact about the system.
+      It gets a stack trace: a blob of text no replay can reason about.
+    </p>
+    <p class="beat">
+      Meanwhile the thing a human actually does when debugging — folding the log
+      back into state — has never been automatable, <strong>because the log threw
+      the state away</strong>.
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Keep the state</h2>
+    <p>
+      Say, on every line, which entity moved and from where to where. The
+      ontology says what is legal.
+    </p>
+
+<div class="split">
+<pre class="code"><code>{"seq":3,"ts":1764000000123,"run":"run-1",
+ "type":"Request","id":"req-7","op":"running",
+ "props":{"method":"GET","path":"/api/x"},
+ "links":{"caused_by":["job-2"]}}</code></pre>
+<pre class="code"><code>type	Request
+enum	Request	state	queued,running,completed,failed
+trans	Request	queued	running
+trans	Request	running	completed
+trans	Request	running	failed</code></pre>
+</div>
+
+    <p class="beat">
+      One line of JSON, one event. One directive per line in the ontology. Nothing
+      else to learn.
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Replay is a fold</h2>
+    <p>
+      Fold the events in order and you get the state machine back. The fold can
+      also <em>fail loudly</em> — and those failures are the answer.
+    </p>
+    <table class="grid">
+      <thead><tr><th>Anomaly</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td><code>illegal_transition</code></td><td>The code moved an entity somewhere the ontology forbids.</td></tr>
+        <tr><td><code>unknown_entity</code></td><td>An entity appeared without ever being created.</td></tr>
+        <tr><td><code>dangling_link</code></td><td>Something referenced an entity that does not exist.</td></tr>
+        <tr><td><code>invalid_prop</code></td><td>An event does not match the ontology's shape.</td></tr>
+      </tbody>
+    </table>
+    <p class="beat">
+      That anomaly list <strong>is</strong> the debugging output — not a stack
+      trace to squint at, but a list of contract violations with the
+      <code>seq</code> that caused each one.
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Five actions</h2>
+<pre class="code"><code>import { olog } from "olog";
+
+const log = olog.open("./olog");
+
+log.emit("Request", "req-7", "queued", { method: "GET", path: "/api/x" });
+log.emit("Request", "req-7", "running");
+log.emit("Request", "req-7", "completed", { code: 200 });
+
+const { states, anomalies } = log.replay();</code></pre>
+    <p class="beat">
+      No logger object. No level. No formatter. No global state. Five actions:
+      <code>emit</code>, <code>link</code>, <code>replay</code>,
+      <code>validate</code>, <code>open</code>.
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What was removed, and why</h2>
+    <table class="grid">
+      <thead><tr><th>Gone</th><th>Because</th></tr></thead>
+      <tbody>
+        <tr><td><code>level</code></td><td>A filter knob for human eyes. Severity belongs to a <em>type</em> — declare it as a property.</td></tr>
+        <tr><td>logger hierarchy</td><td>A naming convention, not an ontology. The <code>type</code> is the grouping.</td></tr>
+        <tr><td>MDC / thread-local context</td><td>Implicit scope is unreadable. Put it in <code>props</code> or <code>links</code>.</td></tr>
+        <tr><td>printf templates</td><td>The agent has to parse them. <code>props</code> is already structured.</td></tr>
+        <tr><td>appenders / layouts / encoders</td><td>One shape only: JSONL.</td></tr>
+        <tr><td>async queues / ring buffers</td><td>Write order stops matching event order, and replay becomes fiction.</td></tr>
+        <tr><td>redaction layer</td><td>Redaction rewrites history; a replay of rewritten history is a lie. Redact before you emit.</td></tr>
+        <tr><td>sampling</td><td>The sampled-out stretch is a hole; replay reports phantom anomalies.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band alt cta-band">
+  <div class="wrap">
+    <h2>The one rule</h2>
+    <p class="big">
+      A log line names a state, not a sentence. If you cannot say what state the
+      entity moved to, you do not yet know what you are logging.
+    </p>
+    <p class="cta">
+      <a class="btn" href="/SKILL.md">Read the skill</a>
+      <a class="btn ghost" href="/spec">The spec</a>
+    </p>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-tag">The log is the state machine.</p>
+      </div>
+      <div class="foot-links">
+        <div>
+          <p class="foot-h">Read</p>
+          <a href="/zh">Concept</a>
+          <a href="/zh/spec">Spec</a>
+          <a href="/SKILL.md">SKILL.md</a>
+        </div>
+        <div>
+          <p class="foot-h">Build</p>
+          <a href="https://github.com/olog-cc/olog" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/ts" target="_blank" rel="noopener">TypeScript</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/go" target="_blank" rel="noopener">Go</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/python" target="_blank" rel="noopener">Python</a>
+        </div>
+        <div>
+          <p class="foot-h">More</p>
+          <a href="https://github.com/olog-cc/olog/tree/main/rust" target="_blank" rel="noopener">Rust</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/java" target="_blank" rel="noopener">Java</a>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </div>
+    <p class="foot-legal">2026 olog.cc · Apache-2.0</p>
+  </div>
+</footer>
+
+<script src="/app.js?v=970e8f47" defer></script>
+</body>
+</html>

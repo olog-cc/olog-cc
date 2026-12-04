@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>olog —— 规范</title>
+<meta name="description" content="olog 规范：本体格式、事件格式、重放语义、异常分类，以及每个实现都必须复现的一致性向量。">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://olog.cczh/spec.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://olog.cczh/spec.html">
+<link rel="alternate" hreflang="en" href="https://olog.cc/zhzh/spec.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="olog.cc">
+<meta property="og:title" content="olog —— 规范">
+<meta property="og:description" content="olog 规范：本体格式、事件格式、重放语义、异常分类，以及每个实现都必须复现的一致性向量。">
+<meta property="og:url" content="https://olog.cczh/spec.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="olog —— 规范">
+<meta name="twitter:description" content="olog 规范：本体格式、事件格式、重放语义、异常分类，以及每个实现都必须复现的一致性向量。">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="/favicon.svg?v=970e8f47" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://olog.cc/#org",
+  "name": "olog.cc",
+  "url": "https://olog.cc/"
+}
+</script>
+<link rel="stylesheet" href="/style.css?v=970e8f47">
+
+</head>
+<body class="doc">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 5.5 27 11v10L16 26.5 5 21V11Z"/>
+        <path d="M11 15.5 14.2 19l6.8-7.4"/>
+      </svg>
+      <span class="brand-text">olog<span class="brand-tld">.cc</span></span>
+    </a>
+
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="菜单" title="菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    </button>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="/zh">理念</a>
+        <a href="/zh/spec">规范</a>
+        <a href="/SKILL.md">Skill</a>
+    </nav>
+
+    <div class="head-tools">
+      <a class="lang-switch" href="/zhzh/spec.html" hreflang="en" aria-label="English">English</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换配色" title="切换配色">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6-1.6"/></svg>
+      </button>
+      <a class="gh-link" href="https://github.com/olog-cc/olog" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 1 0 2-.27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="doc-head">
+  <div class="wrap">
+    <p class="eyebrow">olog</p>
+    <h1>规范</h1>
+    <p class="lede">
+      这是约束性的契约。TypeScript、Go、Python、Rust、Java 五个实现都要一字不差地复现它，
+      并且用同一份<a href="#vector">一致性向量</a>证明自己做到了。
+    </p>
+    <p class="cta">
+      <a class="btn" href="/SKILL.md">SKILL.md</a>
+      <a class="btn ghost" href="https://github.com/olog-cc/olog">GitHub</a>
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="ontology">1 · 本体</h2>
+    <p>
+      一份扁平的 TSV 文件。一行一条指令，制表符分隔。空行与 <code>#</code> 注释忽略。
+    </p>
+<pre class="code"><code>type	Request
+enum	Request	state	queued,running,completed,failed
+trans	Request	queued	running
+trans	Request	running	completed
+trans	Request	running	failed</code></pre>
+    <table class="grid">
+      <thead><tr><th>指令</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>type &lt;T&gt;</code></td><td>声明一个类型。<strong>一个类型 = 一个概念</strong> —— 如果 <code>Service</code> 既可能指模块也可能指进程，就拆开。</td></tr>
+        <tr><td><code>enum &lt;T&gt; state &lt;a,b,c&gt;</code></td><td>类型 <code>T</code> 的状态词表。不写 ⇒ <code>T</code> 没有状态机，它的 <code>op</code> 是自由的。</td></tr>
+        <tr><td><code>trans &lt;T&gt; &lt;from&gt; &lt;to&gt;</code></td><td>一条合法转移。<code>from</code> 可以写成 <code>*</code>，表示"任意状态"。</td></tr>
+        <tr><td><code>req &lt;T&gt; &lt;prop&gt;</code></td><td>类型 <code>T</code> 的实体必须带这个属性。在折叠完成后按实体<strong>合并后</strong>的属性检查 —— 早先的事件可以先不带，等后面补上。</td></tr>
+        <tr><td><code>forbid &lt;T&gt; &lt;prop&gt;</code></td><td>类型 <code>T</code> 的<strong>任何</strong>事件都不允许出现这个属性。</td></tr>
+        <tr><td><code>enum &lt;T&gt; &lt;prop&gt; &lt;a,b,c&gt;</code></td><td>属性的取值范围，在它出现在事件上时检查。</td></tr>
+        <tr><td><code>rel &lt;name&gt;</code></td><td>声明一个关系。</td></tr>
+        <tr><td><code>rfrom &lt;name&gt; &lt;T&gt;</code></td><td>这个关系允许的主语类型。</td></tr>
+        <tr><td><code>rto &lt;name&gt; &lt;T&gt;</code></td><td>这个关系允许的宾语类型。</td></tr>
+      </tbody>
+    </table>
+    <p class="beat">
+      实体的状态 = 它最近一个事件的 <code>op</code>。所以 <code>trans</code> 读作
+      "从状态 X，<code>op = Y</code> 合法"。<code>req</code> / <code>forbid</code> /
+      <code>enum</code> 这套词汇继承自 x-cmd 的 <code>ondb</code> 模块 —— 名字一样，意思一样。
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="event">2 · 事件</h2>
+    <p>一行一个 JSON 对象。<strong>JSONL</strong> —— 唯一的输出格式。</p>
+<pre class="code"><code>{"seq":3,"ts":1764000000123,"run":"run-1","type":"Request","id":"req-7",
+ "op":"running","props":{"method":"GET","path":"/api/x"},
+ "links":{"caused_by":["job-2"]}}</code></pre>
+    <table class="grid">
+      <thead><tr><th>字段</th><th>必填</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>seq</code></td><td>是</td><td>日志文件内单调递增。<strong>这就是重放的顺序。</strong></td></tr>
+        <tr><td><code>ts</code></td><td>是</td><td>epoch 毫秒。</td></tr>
+        <tr><td><code>run</code></td><td>是</td><td>重放单元 —— 一次请求、一次构建、一段会话。</td></tr>
+        <tr><td><code>type</code></td><td>是</td><td>本体里声明过的类型。</td></tr>
+        <tr><td><code>id</code></td><td>是</td><td>实体 id。在同一 <code>type</code> 内唯一。</td></tr>
+        <tr><td><code>op</code></td><td>是</td><td>这次转移。实体的新状态就是 <code>op</code>。</td></tr>
+        <tr><td><code>props</code></td><td>否</td><td>属性。重放时合并进实体。</td></tr>
+        <tr><td><code>links</code></td><td>否</td><td>出边：<code>{"&lt;rel&gt;": ["&lt;id&gt;", ...]}</code>。发出事件的那个实体是主语。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>刻意不提供的字段</h3>
+    <table class="grid">
+      <thead><tr><th>没有</th><th>为什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>level</code></td><td>给人眼睛的过滤旋钮。要紧不要紧就做成属性：<code>req Request severity</code> + <code>enum Request severity info,warn,error</code>。</td></tr>
+        <tr><td><code>logger</code></td><td>层级名是命名约定，不是本体。分组由 <code>type</code> 负责。</td></tr>
+        <tr><td><code>mdc</code> / <code>ndc</code></td><td>隐式上下文没有可读的作用域。放进 <code>props</code> 或 <code>links</code>。</td></tr>
+        <tr><td><code>thread</code></td><td>宿主语言的实现细节。</td></tr>
+        <tr><td><code>msg</code></td><td>散文没法判断。事实进 <code>props</code>，句子让 agent 自己写。</td></tr>
+        <tr><td><code>exception</code> / <code>stack</code></td><td>一坨任何 replay 都判断不了的文本。用 <code>props.reason</code> 和 <code>props.cause</code>。</td></tr>
+      </tbody>
+    </table>
+    <p class="beat">
+      <strong><code>props</code> 不参与重放判断</strong>，属性规则（<code>req</code> /
+      <code>forbid</code> / <code>enum</code>）除外。重放只读
+      <code>type</code>、<code>id</code>、<code>op</code>、<code>links</code>。
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="actions">3 · 五个动作</h2>
+    <p>五种语言语义完全一致。</p>
+    <table class="grid">
+      <thead><tr><th>动作</th><th>干什么</th></tr></thead>
+      <tbody>
+        <tr><td><code>emit(type, id, op, props?, links?)</code></td><td>追加一条事件。</td></tr>
+        <tr><td><code>link(from, rel, to)</code></td><td>追加一条只带链接的事件。</td></tr>
+        <tr><td><code>replay()</code></td><td>折叠成状态 + 异常 + 时间线。</td></tr>
+        <tr><td><code>validate()</code></td><td>检查本体本身是否自洽。</td></tr>
+        <tr><td><code>open(dir)</code></td><td>打开一个日志目录（本体 + JSONL）。</td></tr>
+      </tbody>
+    </table>
+    <p>目录长这样：</p>
+<pre class="code"><code>&lt;dir&gt;/
+├── ontology.tsv        本体
+└── olog.log.jsonl      事件 —— JSONL，一行一条，只追加</code></pre>
+<pre class="code"><code>from olog import olog
+
+log = olog.open("./olog")
+log.emit("Request", "req-7", "running", {"method": "GET", "path": "/api/x"})
+log.link("req-7", "caused_by", "job-2")
+
+result = log.replay()
+# result.states["Request"]["req-7"].state
+# result.anomalies</code></pre>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="replay">4 · 重放语义</h2>
+    <p>按 <code>seq</code> 顺序折叠事件：</p>
+<pre class="code"><code>state[(type, id)] = { state: &lt;最近一次 op&gt;, props: { ...合并... } }</code></pre>
+    <p>
+      <strong>折叠从不跳过。</strong> 每个事件都会被应用 —— 它的 <code>op</code> 成为实体的新状态，
+      它的 <code>props</code> 被合并进去。异常是<em>报告</em>，不是拒绝：
+      一份违反约定的日志依然是值得折叠的日志。
+    </p>
+    <p>每一步检查五件事，任何一件不成立就是一条<strong>异常</strong>。</p>
+    <table class="grid">
+      <thead><tr><th>异常</th><th>判据</th><th>通常意味着</th></tr></thead>
+      <tbody>
+        <tr><td><code>illegal_transition</code></td><td>实体当前状态没有到该 <code>op</code> 的 <code>trans</code>。</td><td>漏了状态跳转、并发写、或者本体写错了。</td></tr>
+        <tr><td><code>unknown_entity</code></td><td>实体第一次出现时，<code>op</code> 不是初始态。</td><td>漏记了一条事件、或者实体被删了。</td></tr>
+        <tr><td><code>dangling_link</code></td><td><code>links</code> 指向的实体<strong>在那时还不存在</strong>。</td><td>事件写反了顺序。</td></tr>
+        <tr><td><code>invalid_prop</code></td><td>出现禁止属性、枚举值不合法、事件 <code>type</code> 未声明、或实体折叠结束后仍缺必填属性。</td><td>事件和本体对不上。</td></tr>
+        <tr><td><code>bad_relation</code></td><td>关系未声明，或主语/宾语类型不被 <code>rfrom</code> / <code>rto</code> 允许。</td><td>链接和本体对不上。</td></tr>
+      </tbody>
+    </table>
+    <h3>初始态</h3>
+    <p>
+      初始态是<strong>推导出来的，不是声明的</strong>：对类型 <code>T</code>，
+      在某条 <code>trans</code> 里当过 <code>from</code>、却从没当过 <code>to</code> 的那些状态。
+      上面的 <code>Request</code> 只有 <code>queued</code> 一个初始态。
+      <code>from</code> 写成 <code>*</code> 的 <code>trans</code> 匹配任意当前状态。
+      没有 <code>enum … state</code> 的类型没有状态机，它的 <code>op</code> 是自由的。
+    </p>
+    <h3>自转移</h3>
+    <p>
+      <code>op</code> 等于实体<strong>当前</strong>状态的转移永远合法。
+      它只记录事实或链接，不移动实体 —— <code>link()</code> 就是这么工作的，
+      也意味着重复发同一个状态从来不是 bug。
+    </p>
+    <h3>链接解析</h3>
+    <p>
+      对 <code>links[rel] = [id, …]</code>，主语是发出事件的实体 <code>(type, id)</code>。
+      若 <code>rel</code> 只声明了一个 <code>rto</code> 类型 <code>T</code>，则目标为 <code>(T, id)</code>；
+      否则目标是任何类型里带这个 <code>id</code> 的实体。
+      若那时还没有这样的实体，这条链接就是 <code>dangling_link</code> ——
+      原因本该先记下来。
+    </p>
+    <h3>排序</h3>
+    <p>
+      异常清单按 <code>seq</code> 升序排序，同一 <code>seq</code> 内保持稳定。
+      单个事件内的顺序是 <code>invalid_prop</code>（事件级）、<code>bad_relation</code>、
+      <code>unknown_entity</code> / <code>illegal_transition</code>、<code>dangling_link</code>。
+      折叠结束后仍缺必填属性的实体，记为 <code>invalid_prop</code>，
+      归属于该实体<strong>最后一个</strong>事件的 <code>seq</code>。
+    </p>
+    <p class="beat">
+      重放是<strong>确定性的</strong>：同一份日志 + 同一份本体，永远得到同样的状态和同样的异常。
+      当前时间、宿主环境、日志文件的 mtime 都不许进入结果。
+    </p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="vector">5 · 一致性向量</h2>
+    <p>
+      每个实现都带着同一份向量，且必须产出逐字节一致的结果。它是这份规范的<strong>可执行形式</strong>。
+    </p>
+    <h3>本体</h3>
+<pre class="code"><code>type	Request
+enum	Request	state	queued,running,completed,failed
+trans	Request	queued	running
+trans	Request	running	completed
+trans	Request	running	failed
+
+type	Job
+req	Job	cmd
+enum	Job	state	queued,running,done,failed
+trans	Job	queued	running
+trans	Job	running	done
+trans	Job	running	failed
+
+rel	caused_by
+rfrom	caused_by	Request
+rto	caused_by	Job</code></pre>
+    <h3>日志</h3>
+<pre class="code"><code>{"seq":0,"ts":1000,"run":"r1","type":"Job","id":"j1","op":"queued","props":{"cmd":"build"},"links":{}}
+{"seq":1,"ts":1001,"run":"r1","type":"Request","id":"q1","op":"queued","props":{"method":"GET"},"links":{}}
+{"seq":2,"ts":1002,"run":"r1","type":"Request","id":"q1","op":"running","props":{},"links":{"caused_by":["j1"]}}
+{"seq":3,"ts":1003,"run":"r1","type":"Job","id":"j1","op":"running","props":{}}
+{"seq":4,"ts":1004,"run":"r1","type":"Job","id":"j1","op":"failed","props":{"reason":"timeout"},"links":{}}
+{"seq":5,"ts":1005,"run":"r1","type":"Request","id":"q1","op":"failed","props":{"reason":"upstream"},"links":{"caused_by":["j1"]}}
+{"seq":6,"ts":1006,"run":"r1","type":"Request","id":"q2","op":"running","props":{}}
+{"seq":7,"ts":1007,"run":"r1","type":"Request","id":"q2","op":"completed","props":{"code":200},"links":{"caused_by":["j-404"]}}</code></pre>
+    <h3>期望的重放结果</h3>
+<pre class="code"><code>states:
+  Job      j1  { state: "failed",    props: { cmd: "build", reason: "timeout" } }
+  Request  q1  { state: "failed",    props: { method: "GET", reason: "upstream" } }
+  Request  q2  { state: "completed", props: { code: 200 } }
+
+anomalies (sorted by seq; rel/target are "" when they do not apply):
+  { "seq": 6, "kind": "unknown_entity", "type": "Request", "id": "q2", "op": "running", "rel": "", "target": "" }
+  { "seq": 7, "kind": "dangling_link",  "type": "Request", "id": "q2", "op": "completed", "rel": "caused_by", "target": "j-404" }</code></pre>
+    <p class="beat">
+      注意 <code>q2</code> 最后仍然是 <code>completed</code>：seq 6 的
+      <code>unknown_entity</code> 是一份<strong>报告</strong>，不是拒绝 ——
+      折叠继续，状态照常应用。
+    </p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="rules">6 · 给 agent 的规矩</h2>
+    <ol class="rules">
+      <li><strong>永远不要发明 level。</strong> 要紧不要紧是类型的属性，在本体里声明。日志行里出现 <code>level=error</code> 就是 bug。</li>
+      <li><strong>永远不要把散文写进 <code>op</code>。</strong> <code>op</code> 是本体里的状态名。<code>op: "failed to fetch user"</code> 是 bug；<code>op: "fetch_failed"</code> + <code>props.reason</code> 才对。</li>
+      <li><strong>事实进 <code>props</code>，关系进 <code>links</code>。</strong> 两个实体有关系，那是链接，不是属性里的一个字符串。</li>
+      <li><strong>不要记录密钥。</strong> 没有脱敏层，因为脱敏会改写历史。要脱敏就在 emit 之前。</li>
+      <li><strong>不要为了消掉异常去改本体。</strong> 非法转移是一个发现，不是一个噪声。</li>
+      <li><strong>不要换日志格式。</strong> 只有 JSONL，一行一个事件。</li>
+      <li><strong>先读异常。</strong> 从 <code>anomalies</code> 入手，再从出错的实体倒着走时间线。</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-tag">日志即状态机。</p>
+      </div>
+      <div class="foot-links">
+        <div>
+          <p class="foot-h">读</p>
+          <a href="/">理念</a>
+          <a href="/spec">规范</a>
+          <a href="/SKILL.md">SKILL.md</a>
+        </div>
+        <div>
+          <p class="foot-h">动手</p>
+          <a href="https://github.com/olog-cc/olog" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/ts" target="_blank" rel="noopener">TypeScript</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/go" target="_blank" rel="noopener">Go</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/python" target="_blank" rel="noopener">Python</a>
+        </div>
+        <div>
+          <p class="foot-h">更多</p>
+          <a href="https://github.com/olog-cc/olog/tree/main/rust" target="_blank" rel="noopener">Rust</a>
+          <a href="https://github.com/olog-cc/olog/tree/main/java" target="_blank" rel="noopener">Java</a>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </div>
+    <p class="foot-legal">2026 olog.cc · Apache-2.0</p>
+  </div>
+</footer>
+
+<script src="/app.js?v=970e8f47" defer></script>
+</body>
+</html>
