@@ -26,9 +26,9 @@
 <meta name="twitter:image" content="https://olog.cc/assets/og.png">
 <meta name="twitter:image:alt" content="olog.cc — the log is the state machine">
 <meta name="theme-color" content="#08090c">
-<link rel="icon" href="/favicon.ico?v=fbe45013" sizes="48x48">
-<link rel="icon" href="/favicon.svg?v=fbe45013" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fbe45013">
+<link rel="icon" href="/favicon.ico?v=12037059" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=12037059" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=12037059">
 <link rel="manifest" href="/manifest.webmanifest">
 <script type="application/ld+json">
 {
@@ -63,7 +63,7 @@
   "description": "olog — the log is the state machine. Ontology-organized logging for the AI era."
 }
 </script>
-<link rel="stylesheet" href="/style.css?v=fbe45013">
+<link rel="stylesheet" href="/style.css?v=12037059">
 
 </head>
 <body class="">
@@ -237,6 +237,33 @@ states, anomalies = log.replay()</code></pre>
 
 <section class="band alt cta-band">
   <div class="wrap">
+    <h2>眼见为实</h2>
+    <p>
+      你声明过请求要走 <code>queued → running → completed</code>。
+      代码让 <code>req-8</code> 跳过了 <code>running</code>。日志会告诉你，
+      还带着干这件事的那条 <code>seq</code>。
+    </p>
+<pre class="code"><code>$ npx olog replay ./olog
+
+2 entities
+
+  Request  req-7  completed
+      code=200  method=GET  path=/api/x
+  Request  req-8  completed
+      code=500  method=POST  path=/api/y
+
+1 anomaly
+
+  seq   4  illegal_transition   Request req-8 cannot go from "queued" to "completed"</code></pre>
+    <p class="beat">
+      一条命令。而且这个 CLI 读得了任何一份 olog 日志 —— 不管是谁写的：
+      格式才是契约，实现不是。
+    </p>
+  </div>
+</section>
+
+<section class="band cta-band">
+  <div class="wrap">
     <h2>就一条</h2>
     <p class="big">
       一行日志说的是一个状态，不是一句话。
@@ -283,6 +310,6 @@ states, anomalies = log.replay()</code></pre>
   </div>
 </footer>
 
-<script src="/app.js?v=fbe45013" defer></script>
+<script src="/app.js?v=12037059" defer></script>
 </body>
 </html>

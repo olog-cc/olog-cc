@@ -160,6 +160,13 @@ result = log.replay()
       若那时还没有这样的实体，这条链接就是 <code>dangling_link</code> ——
       原因本该先记下来。
     </p>
+    <h3>宽松模式</h3>
+    <p>
+      一个<strong>没有声明任何类型</strong>的本体不算契约。
+      这时日志不做任何检查：没有 <code>unknown_entity</code>、没有
+      <code>illegal_transition</code>，也没有"类型未声明" ——
+      状态照算，但什么都不判。本体一旦声明了类型，检查就全开。
+    </p>
     <h3>排序</h3>
     <p>
       异常清单按 <code>seq</code> 升序排序，同一 <code>seq</code> 内保持稳定。

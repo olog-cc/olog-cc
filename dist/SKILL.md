@@ -38,6 +38,59 @@ anything that needs levels and per-request filters.
 
 ---
 
+## 1b · The loop
+
+Three steps. **The first one works with no setup at all.**
+
+**1 · Log the state, not a sentence.**
+
+```ts
+import { olog } from "olog";
+
+const log = olog.open("./olog");        // a directory — created on first write
+log.emit("Request", "req-7", "queued", { method: "GET", path: "/api/x" });
+log.emit("Request", "req-7", "running");
+log.emit("Request", "req-7", "completed", { code: 200 });
+```
+
+**2 · Say how your system is supposed to behave** — `olog/ontology.tsv`:
+
+```
+type	Request
+enum	Request	state	queued,running,completed
+trans	Request	queued	running
+trans	Request	running	completed
+```
+
+**3 · Replay and read what broke.**
+
+```sh
+npx olog replay ./olog
+```
+
+```
+2 entities
+
+  Request  req-7  completed
+      code=200  method=GET  path=/api/x
+  Request  req-8  completed
+      code=500  method=POST  path=/api/y
+
+1 anomaly
+
+  seq   4  illegal_transition   Request req-8 cannot go from "queued" to "completed"
+```
+
+**The CLI reads any olog log**, whatever language wrote it — the format is the
+contract, not the implementation. `--json` gives machine-readable output;
+`olog runs <dir>` lists the replay units.
+
+**With no ontology at all the log is folded in "casual" mode**: the states are
+still computed, but nothing is checked, because there is no contract to check
+against. The moment you declare a type, the checks light up.
+
+---
+
 ## 2. The ontology
 
 A flat TSV file. One directive per line, tab-separated. Blank lines and `#`
@@ -212,6 +265,15 @@ At each step the replay checks five things. A failure is an **anomaly**.
 | `dangling_link` | A `links` target names an entity that does not exist **at that point in the log**. | Events were written in the wrong order. |
 | `invalid_prop` | A forbidden property is present, an enum value is not allowed, the event's `type` is not declared, or an entity ends the fold missing a required property. | The event does not match the ontology. |
 | `bad_relation` | The relation is not declared, or the subject/target type is not allowed by `rfrom` / `rto`. | The link does not fit the ontology. |
+
+### Casual mode
+
+An ontology that declares **no types at all** is no contract. The log is then
+folded without any checks: no `unknown_entity`, no `illegal_transition`, and no
+"type is not declared" — the states are still computed, but nothing is judged.
+
+The moment the ontology declares a type, the checks light up. This is the
+ondb spectrum — *casual* to *designed* — applied to a log.
 
 ### Initial states
 

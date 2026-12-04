@@ -26,9 +26,9 @@
 <meta name="twitter:image" content="https://olog.cc/assets/og.png">
 <meta name="twitter:image:alt" content="olog.cc — the log is the state machine">
 <meta name="theme-color" content="#08090c">
-<link rel="icon" href="/favicon.ico?v=fbe45013" sizes="48x48">
-<link rel="icon" href="/favicon.svg?v=fbe45013" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=fbe45013">
+<link rel="icon" href="/favicon.ico?v=12037059" sizes="48x48">
+<link rel="icon" href="/favicon.svg?v=12037059" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=12037059">
 <link rel="manifest" href="/manifest.webmanifest">
 <script type="application/ld+json">
 {
@@ -63,7 +63,7 @@
   "description": "olog — the log is the state machine. Ontology-organized logging for the AI era."
 }
 </script>
-<link rel="stylesheet" href="/style.css?v=fbe45013">
+<link rel="stylesheet" href="/style.css?v=12037059">
 
 </head>
 <body class="">
@@ -243,6 +243,33 @@ const { states, anomalies } = log.replay();</code></pre>
 
 <section class="band alt cta-band">
   <div class="wrap">
+    <h2>See it work</h2>
+    <p>
+      You declared that a request goes <code>queued → running → completed</code>.
+      The code let <code>req-8</code> skip <code>running</code>. The log says so,
+      with the <code>seq</code> that did it.
+    </p>
+<pre class="code"><code>$ npx olog replay ./olog
+
+2 entities
+
+  Request  req-7  completed
+      code=200  method=GET  path=/api/x
+  Request  req-8  completed
+      code=500  method=POST  path=/api/y
+
+1 anomaly
+
+  seq   4  illegal_transition   Request req-8 cannot go from "queued" to "completed"</code></pre>
+    <p class="beat">
+      One command, and the CLI reads any olog log — whatever language wrote it.
+      The format is the contract, not the implementation.
+    </p>
+  </div>
+</section>
+
+<section class="band cta-band">
+  <div class="wrap">
     <h2>The one rule</h2>
     <p class="big">
       A log line names a state, not a sentence. If you cannot say what state the
@@ -289,6 +316,6 @@ const { states, anomalies } = log.replay();</code></pre>
   </div>
 </footer>
 
-<script src="/app.js?v=fbe45013" defer></script>
+<script src="/app.js?v=12037059" defer></script>
 </body>
 </html>
